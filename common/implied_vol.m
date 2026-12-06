@@ -20,6 +20,10 @@ if isscalar(isCall)
     isCall = repmat(isCall, size(K));
 end
 
+if isscalar(F), F = repmat(F, size(P)); end
+if isscalar(D), D = repmat(D, size(P)); end
+if isscalar(T), T = repmat(T, size(P)); end
+
 volLow  = 1e-4;
 volHigh = 5;
 opts = optimset('TolX', 1e-8);
