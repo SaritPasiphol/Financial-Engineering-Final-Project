@@ -1,3 +1,6 @@
+% MAKE_MARKET  Build data/market.mat from the raw Cboe CSV.
+% All data choices live in cfg below; change them (or the CSV name) to rebuild
+% the market data for another date. Output: data/market.mat (struct mkt).
 clear;
 clc;
 root = fileparts(fileparts(mfilename('fullpath')));
@@ -8,7 +11,7 @@ cfg.valDate = datetime(2026,12,4);
 cfg.targetDays = [7 14 27 42 77 105 133];
 cfg.minDays = 3;
 
-cfg.dtb3 = 0.0422;
+cfg.dtb3 = 0.0422;          % FRED DTB3, 3 Dec 2026 (latest available), discount basis
 cfg.nFwd = 20;
 
 cfg.maxRelSpread = 0.3;

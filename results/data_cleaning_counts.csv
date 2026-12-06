@@ -1,0 +1,7 @@
+Step,OptionsLeft,Removed
+SPXW quotes in the 7 expiries (calls + puts),5200,0
+Rule 1: bid > 0 and spread/mid <= 30%,4782,418
+Rule 2: out-of-the-money only,2182,2600
+Rule 3: -2.5 <= z <= 1.5 and 0.8 <= K/S0 <= 1.1,1353,829
+Rule 4: thin to 15 strikes per expiry,105,1248
+Rule 5: implied vol solved,105,-0

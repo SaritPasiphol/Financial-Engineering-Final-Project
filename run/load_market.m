@@ -3,17 +3,16 @@ function mkt = load_market(csvFile, cfg)
 %   csvFile : path to the raw Cboe CSV
 %   cfg     : settings struct (valDate, targetDays, filters)
 %   mkt     : market struct (see coding plan, Section 4)
+% Uses: common/implied_vol.m (Member B), models/bs_price.m
 % Example: mkt = load_market('data/spx_20261204.csv', cfg);
 
-% --- 1. Read spot from line 1 ---
-% (your code)
+%% 1. Spot price from line 1, e.g.  "Last: 7297.07"
 fid = fopen(csvFile);
 line1 = fgetl(fid);
 fclose(fid);
 tok = regexp(line1, 'Last:\s*([\d.]+)','tokens');
 S0 = str2double(tok{1}{1});
-% --- 2. Read the option table ---
-% (your code)
+%% 2. Read the option table (data starts on line 4)
 names = {'Expiry','CallSym','CLast','CNet','CBid','CAsk','CVol','CIV','CDelta','CGamma','COI', ...
     'Strike','PutSym','PLast','PNet','PBid','PAsk','PVol','PIV','PDelta','PGamma','POI'};
 opts  = delimitedTextImportOptions('NumVariables', 22, 'VariableNames', names, ...
@@ -136,11 +135,8 @@ for j = 1:nE
 end
 
 
-%% 8. Market implied vol for every option
-opt.iv = NaN(height(opt),1);
-for m = 1:height(opt)
-    opt.iv(m) = iv_black(opt.mid(m), opt.F(m), opt.D(m), opt.T(m), opt.K(m), opt.isCall(m));
-end
+%% 8. Market implied vol for every option (Member B's common/implied_vol.m)
+opt.iv = implied_vol(opt.mid, opt.F, opt.D, opt.T, opt.K, opt.isCall);
 cnt.ivNaN = sum(isnan(opt.iv));
 opt = opt(~isnan(opt.iv),:);  cnt.final = height(opt);
 fprintf('\nIV: %d failed, %d options left\n', cnt.ivNaN, cnt.final);
@@ -183,28 +179,4 @@ mkt.xi0    = xi0;
 mkt.cnt    = cnt;                    % cleaning counts, for the report
 mkt.cfg    = cfg;                    % settings used, for reproducibility
 fprintf('Calibration options: %d, test options: %d\n', sum(mkt.isCal), sum(~mkt.isCal));
-end
-
-
-function P = black_price(sig, F, D, T, K, isCall)
-% Black (forward) formula for one option
-Ncdf = @(x) 0.5 * erfc(-x / sqrt(2));          % standard normal CDF, no toolbox needed
-d1 = (log(F/K) + 0.5*sig^2*T) / (sig*sqrt(T));
-d2 = d1 - sig*sqrt(T);
-if isCall
-    P = D * (F*Ncdf(d1) - K*Ncdf(d2));
-else
-    P = D * (K*Ncdf(-d2) - F*Ncdf(-d1));
-end
-end
-
-
-function iv = iv_black(P, F, D, T, K, isCall)
-% Implied vol: the sigma in [0.0001, 5] that matches price P; NaN if none
-f = @(s) black_price(s, F, D, T, K, isCall) - P;
-if f(1e-4) * f(5) > 0
-    iv = NaN;                       % no sign change, so no solution in the range
-else
-    iv = fzero(f, [1e-4, 5]);
-end
 end
