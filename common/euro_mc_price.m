@@ -4,9 +4,6 @@ function [P, se, se_plain, se_anti] = euro_mc_price(ST, STa, FT, D, K, is_call)
 % inputs to columns
 K = K(:);
 is_call = logical(is_call(:));
-if isscalar(is_call)
-    is_call = repmat(is_call, size(K));
-end
 ST = ST(:);
 STa = STa(:);
 m = numel(ST);

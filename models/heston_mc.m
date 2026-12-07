@@ -12,9 +12,6 @@ rho = theta(5);
 % inputs to columns
 K = K(:);
 is_call = logical(is_call(:));
-if isscalar(is_call)
-    is_call = repmat(is_call, size(K));
-end
 
 % initial state, path 1 and antithetic path 2
 dt = T/N;

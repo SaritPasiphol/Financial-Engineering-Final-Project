@@ -10,8 +10,8 @@ T = 0.25;
 K = (5000:100:8500);
 
 % put-call parity
-C = bs_price(0.2, F, D, T, K, true);
-P = bs_price(0.2, F, D, T, K, false);
+C = bs_price(0.2, F, D, T, K, true(size(K)));
+P = bs_price(0.2, F, D, T, K, false(size(K)));
 err = max(abs(C-P-D*(F-K(:))));
 assert(err < 1e-10, '[bs_price: test] parity test failed: err = %.2e', err);
 fprintf('[bs_price: test] max error = %.2e, target < 1e-10: PASS\n', err);

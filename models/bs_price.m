@@ -15,7 +15,7 @@ d2 = d1-sigma.*sqrt(T);
 % call and put prices
 call_price = D.*(F.*normcdf(d1)-K.*normcdf(d2));
 put_price = D.*(K.*normcdf(-d2)-F.*normcdf(-d1));
-is_call = logical(is_call(:)) & true(size(call_price));
+is_call = logical(is_call(:));
 P = put_price;
 P(is_call) = call_price(is_call);
 end

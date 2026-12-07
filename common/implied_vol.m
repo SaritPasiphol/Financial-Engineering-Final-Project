@@ -1,23 +1,12 @@
 function iv = implied_vol(P, F, D, T, K, is_call)
 % bs implied vol, NaN if no solution
+% F, D, T scalars; P, K, is_call same length
 
 % inputs to columns
 P = P(:);
 n = numel(P);
 K = K(:);
 is_call = logical(is_call(:));
-if isscalar(is_call)
-    is_call = repmat(is_call, size(K));
-end
-if isscalar(F)
-    F = repmat(F, size(P));
-end
-if isscalar(D)
-    D = repmat(D, size(P));
-end
-if isscalar(T)
-    T = repmat(T, size(P));
-end
 
 % bracket
 vol_low = 1e-4;
@@ -32,11 +21,11 @@ for i = 1:n
 
     % no-arbitrage bounds
     if is_call(i)
-        lb = D(i)*max(F(i)-K(i), 0);
-        ub = D(i)*F(i);
+        lb = D*max(F-K(i), 0);
+        ub = D*F;
     else
-        lb = D(i)*max(K(i)-F(i), 0);
-        ub = D(i)*K(i);
+        lb = D*max(K(i)-F, 0);
+        ub = D*K(i);
     end
     if ~(P(i) > lb && P(i) < ub)
         continue
@@ -44,7 +33,7 @@ for i = 1:n
 
     % solve
     price_error = @(sigma) ...
-        bs_price(sigma, F(i), D(i), T(i), K(i), is_call(i))-P(i);
+        bs_price(sigma, F, D, T, K(i), is_call(i))-P(i);
     try
         iv(i) = fzero(price_error, [vol_low, vol_high], opts);
     catch

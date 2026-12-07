@@ -142,9 +142,13 @@ for j = 1:n_exp
         min(options.K(in)), max(options.K(in)));
 end
 
-% market iv
-options.iv = implied_vol(options.mid, options.F, options.D, ...
-    options.T, options.K, options.isCall);
+% market iv per expiry
+options.iv = nan(height(options), 1);
+for j = 1:n_exp
+    in = options.j == j;
+    options.iv(in) = implied_vol(options.mid(in), F(j), D(j), Te(j), ...
+        options.K(in), options.isCall(in));
+end
 counts.ivNaN = sum(isnan(options.iv));
 options = options(~isnan(options.iv), :);
 counts.final = height(options);
