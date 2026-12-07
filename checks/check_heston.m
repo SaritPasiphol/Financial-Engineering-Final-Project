@@ -17,10 +17,10 @@ for T = [0.1 0.5]
     z = abs(Pmc - Pf)./se;
     for i = 1:length(K)
         chk = chk && (z(i) < 2);
-        fprintf('T = %.1f, k = %+.2f: formula = %.4f, MC = %.4f, |diff|/SE = %.2f', ...
+        fprintf('T = %.1f, k = %+.2f: formula = %.4f, MC = %.4f, |diff|/SE = %.2f\n', ...
             T, k(i), Pf(i), Pmc(i), z(i));
     end
 end
 
 assert(chk, '[check_heston: error] heston formula not match mc')
-fprintf('Overall : PASS')
+fprintf('Overall : PASS\n')
