@@ -1,6 +1,7 @@
 function iv = model_iv(model, theta, market, idx, bank)
 % model iv for options in idx
 % theta: bs sigma, heston 4 params, rb 2 or 3 params
+% bank: heston mc settings (M, N, seed) or rb random numbers
 
 % inputs
 if ~islogical(idx)
@@ -11,6 +12,11 @@ end
 idx = idx(:);
 out = nan(numel(market.T), 1);
 theta = theta(:)';
+
+% default heston mc settings
+if strcmp(model, 'heston') && isempty(bank)
+    bank = struct('M', 20000, 'N', 50, 'seed', 2026);
+end
 
 % rb params, H free or fixed
 if strcmp(model, 'rb')
@@ -41,7 +47,12 @@ for j = unique(market.j(idx))'
         case 'bs'
             P = bs_price(theta(1), F, D, T, K, is_call);
         case 'heston'
-            P = heston_price([market.xi0, theta], F, D, T, K, is_call);
+            % same random numbers on every call
+            rng_prev = rng;
+            rng(bank.seed);
+            theta_h = [market.xi0, theta];
+            P = heston_mc(theta_h, F, D, T, K, is_call, bank.M, bank.N);
+            rng(rng_prev);
         case 'rb'
             P = rb_price(theta_rb, F, D, T, K, is_call, X1, bank.Zperp);
         otherwise

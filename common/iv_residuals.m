@@ -1,9 +1,9 @@
-function res = iv_residuals(model, theta, market, idx, rb_bank)
+function res = iv_residuals(model, theta, market, idx, bank)
 % model iv - market iv, NaN -> 0.05
 
 % inputs
 if nargin < 5
-    rb_bank = [];
+    bank = [];
 end
 penalty = 0.05;
 if ~islogical(idx)
@@ -13,7 +13,7 @@ if ~islogical(idx)
 end
 
 % residuals
-iv_model = model_iv(model, theta, market, idx, rb_bank);
+iv_model = model_iv(model, theta, market, idx, bank);
 res = iv_model-market.ivMkt(idx(:));
 res(isnan(res)) = penalty;
 end

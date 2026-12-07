@@ -18,12 +18,13 @@ end
 fits.bs = struct('free', sigma, 'full', sigma, 'rmseCal', rmse, ...
     'time', info.time, 'nParam', 1);
 
-% heston, v0 = xi0
+% heston mc, v0 = xi0
+bank_h = struct('M', 20000, 'N', 50, 'seed', 2026);
 x0_h = {[2 xi0 0.5 -0.7], [5 0.04 1 -0.8], ...
     [1 0.06 0.3 -0.5], [10 0.03 2 -0.9], [0.5 0.05 0.8 -0.3]};
 lb_h = [0.1 0.001 0.05 -0.999];
 ub_h = [20 1 5 0.999];
-[theta_h, rmse, info] = calibrate('heston', market, x0_h, lb_h, ub_h, []);
+[theta_h, rmse, info] = calibrate('heston', market, x0_h, lb_h, ub_h, bank_h);
 
 % heston checks
 th = theta_h(:);
@@ -31,7 +32,7 @@ feller = 2*th(1)*th(2) >= th(3)^2;
 at_bound = any(abs(th-lb_h(:)) < 1e-6 | abs(th-ub_h(:)) < 1e-6);
 fits.heston = struct('free', theta_h, 'full', [xi0 th'], ...
     'rmseCal', rmse, 'time', info.time, 'nParam', 4, ...
-    'feller', feller, 'atBound', at_bound);
+    'feller', feller, 'atBound', at_bound, 'mc', bank_h);
 
 % rough bergomi
 bank = make_rb_bank(50, 20000, 2026);

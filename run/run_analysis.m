@@ -16,7 +16,9 @@ end
 % models
 models = {'bs', 'heston', 'rb'};
 names = {'BS', 'Heston', 'rBergomi'};
-bank = make_rb_bank(100, 200000, 4242, fits.rb.free(1));
+bank_rb = make_rb_bank(100, 200000, 4242, fits.rb.free(1));
+bank_h = struct('M', 200000, 'N', 200, 'seed', 4242);
+banks = struct('bs', [], 'heston', bank_h, 'rb', bank_rb);
 is_cal = market.isCal(:);
 all_opt = true(size(is_cal));
 
@@ -24,7 +26,7 @@ all_opt = true(size(is_cal));
 iv_model = struct();
 for q = 1:3
     m = models{q};
-    iv_model.(m) = model_iv(m, fits.(m).free, market, all_opt, bank);
+    iv_model.(m) = model_iv(m, fits.(m).free, market, all_opt, banks.(m));
     res = iv_model.(m)-market.ivMkt;
     res(isnan(res)) = 0.05;
     fits.(m).rmseIn = sqrt(mean(res(is_cal).^2));
