@@ -1,44 +1,50 @@
-function iv = model_iv(model, Theta, mkt, idx, bank)
-% MODEL_IV  Model implied vols for the options selected by idx.
-%   Inputs : model 'bs' | 'heston' | 'rb'
-%            Theta free parameters:
-%               bs     : sigma
-%               heston : [kappa theta delta rho]      (v0 = mkt.xi0 inserted here)
-%               rb     : [eta rho]  (uses bank.H, bank.X1)  or  [H eta rho]
-%            mkt   market struct; idx logical mask (or indices) of options
-%            bank  rough Bergomi random-number bank (only for 'rb')
-%   Output : iv    vector, length nnz(idx), NaN where inversion fails
-%   Example: iv = model_iv('bs', 0.2, mkt, mkt.isCal, []);
-    if ~islogical(idx)
-        tmp = false(size(mkt.T)); tmp(idx) = true; idx = tmp;
+function iv = model_iv(model, theta, market, idx, bank)
+% model iv for options in idx
+% theta: bs sigma, heston 4 params, rb 2 or 3 params
+
+% inputs
+if ~islogical(idx)
+    tmp = false(size(market.T));
+    tmp(idx) = true;
+    idx = tmp;
+end
+idx = idx(:);
+out = nan(numel(market.T), 1);
+theta = theta(:)';
+
+% price and invert per expiry
+for j = unique(market.j(idx))'
+    sel = idx & (market.j == j);
+    F = market.F(j);
+    D = market.D(j);
+    T = market.expiries(j);
+    K = market.K(sel);
+    is_call = market.isCall(sel);
+
+    switch model
+        case 'bs'
+            P = bs_price(theta(1), F, D, T, K, is_call);
+        case 'heston'
+            P = heston_price([market.xi0, theta], F, D, T, K, is_call);
+        case 'rb'
+            % H free or fixed
+            if numel(theta) == 3
+                H = theta(1);
+                eta = theta(2);
+                rho = theta(3);
+                X1 = rb_cov(H, bank.N)*bank.Z;
+            else
+                H = bank.H;
+                eta = theta(1);
+                rho = theta(2);
+                X1 = bank.X1;
+            end
+            theta_rb = [market.xi0, H, eta, rho];
+            P = rb_price(theta_rb, F, D, T, K, is_call, X1, bank.Zperp);
+        otherwise
+            error('Unknown model: %s', model);
     end
-    idx = idx(:);
-    out = nan(numel(mkt.T), 1);
-    Theta = Theta(:).';
-    
-    for jj = unique(mkt.j(idx)).'
-        sel = idx & (mkt.j == jj);
-        F = mkt.F(jj);  D = mkt.D(jj);  T = mkt.expiries(jj);
-        K = mkt.K(sel); c = mkt.isCall(sel);
-    
-        switch model
-            case 'bs'
-                P = bs_price(Theta(1), F, D, T, K, c);
-            case 'heston'
-                P = heston_price([mkt.xi0, Theta], F, D, T, K, c);
-            case 'rb'
-                if numel(Theta) == 3          % H free: build X1 here
-                    H = Theta(1); eta = Theta(2); rho = Theta(3);
-                    X1 = rb_cov(H, bank.N) * bank.Z;
-                else                           % H fixed: reuse precomputed X1
-                    H = bank.H;   eta = Theta(1); rho = Theta(2);
-                    X1 = bank.X1;
-                end
-                P = rb_price([mkt.xi0, H, eta, rho], F, D, T, K, c, X1, bank.Zperp);
-            otherwise
-                error('Unknown model: %s', model);
-        end
-        out(sel) = implied_vol(P(:), F, D, T, K, c);
-    end
-    iv = out(idx);
+    out(sel) = implied_vol(P(:), F, D, T, K, is_call);
+end
+iv = out(idx);
 end

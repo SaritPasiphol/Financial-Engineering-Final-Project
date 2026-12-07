@@ -1,35 +1,61 @@
-function fit = calibrate_rb(mkt, bank, Hgrid)
-% CALIBRATE_RB  Two-stage rough Bergomi calibration (grid over H, lsqnonlin over eta,rho).
-%   Inputs : mkt, bank = make_rb_bank(50,20000,2026) (no H needed),
-%            Hgrid default [0.03 0.05 0.08 0.11 0.15 0.20 0.30]
-%   Output : fit struct: H, eta, rho, rmse, time, Hs, rmseH, thetaH, atEdge
-%   Example: fit = calibrate_rb(mkt, make_rb_bank(50,20000,2026));
-if nargin < 3 || isempty(Hgrid), Hgrid = [0.03 0.05 0.08 0.11 0.15 0.20 0.30]; end
-starts = {[1.5 -0.7], [2.5 -0.9], [1.0 -0.5]};
-lb = [0.1 -0.999];  ub = [5 0];
-tTot = 0;
-Hs = [];  rm = [];  th = [];
+function fit = calibrate_rb(market, bank, H_grid)
+% rough bergomi calibration, grid over H
 
+% settings
+if nargin < 3 || isempty(H_grid)
+    H_grid = [0.03 0.05 0.08 0.11 0.15 0.20 0.30];
+end
+starts = {[1.5 -0.7], [2.5 -0.9], [1.0 -0.5]};
+lb = [0.1 -0.999];
+ub = [5 0];
+total_time = 0;
+Hs = [];
+rmse_by_h = [];
+theta_by_h = [];
+
+    % fit eta, rho for one H
     function runH(H)
-        b = bank;  b.H = H;
-        b.X1 = rb_cov(H, b.N) * b.Z;               % once per H
-        [t, r, inf] = calibrate('rb', mkt, starts, lb, ub, b);
-        tTot = tTot + inf.time;
-        Hs(end+1) = H;  rm(end+1) = r;  th(end+1,:) = t(:).';
-        fprintf('>>> H = %.3f  RMSE = %.5f  (eta=%.3f rho=%.3f)\n', H, r, t(1), t(2));
+        bank_h = bank;
+        bank_h.H = H;
+        bank_h.X1 = rb_cov(H, bank_h.N)*bank_h.Z;
+        [theta_hat, rmse, info] = calibrate('rb', market, starts, ...
+            lb, ub, bank_h);
+        total_time = total_time+info.time;
+        Hs(end+1) = H;
+        rmse_by_h(end+1) = rmse;
+        theta_by_h(end+1, :) = theta_hat(:)';
+        fmt = '>>> H = %.3f  RMSE = %.5f  (eta=%.3f rho=%.3f)\n';
+        fprintf(fmt, H, rmse, theta_hat(1), theta_hat(2));
     end
 
-for H = Hgrid, runH(H); end                     % stage 1: coarse grid
-
-[~, ib] = min(rm);  Hb = Hs(ib);                % stage 2: refine +-0.04, step 0.01
-for H = max(0.01, Hb-0.04) : 0.01 : min(0.5, Hb+0.04)
-    if all(abs(Hs - H) > 1e-9), runH(H); end
+% coarse grid
+for H = H_grid
+    runH(H);
 end
 
-[Hs, o] = sort(Hs);  rm = rm(o);  th = th(o,:);
-[rbest, ib] = min(rm);
-fit.H = Hs(ib);  fit.eta = th(ib,1);  fit.rho = th(ib,2);
-fit.rmse = rbest;  fit.time = tTot;
-fit.Hs = Hs;  fit.rmseH = rm;  fit.thetaH = th;
-fit.atEdge = (ib == 1) || (ib == numel(Hs)) || abs(fit.rho) > 0.998;
+% refine around best H
+[~, i_best] = min(rmse_by_h);
+H_best = Hs(i_best);
+H_lo = max(0.01, H_best-0.04);
+H_hi = min(0.5, H_best+0.04);
+for H = H_lo:0.01:H_hi
+    if all(abs(Hs-H) > 1e-9)
+        runH(H);
+    end
+end
+
+% output
+[Hs, ord] = sort(Hs);
+rmse_by_h = rmse_by_h(ord);
+theta_by_h = theta_by_h(ord, :);
+[best_rmse, i_best] = min(rmse_by_h);
+fit.H = Hs(i_best);
+fit.eta = theta_by_h(i_best, 1);
+fit.rho = theta_by_h(i_best, 2);
+fit.rmse = best_rmse;
+fit.time = total_time;
+fit.Hs = Hs;
+fit.rmseH = rmse_by_h;
+fit.thetaH = theta_by_h;
+fit.atEdge = (i_best == 1) || (i_best == numel(Hs)) || abs(fit.rho) > 0.998;
 end

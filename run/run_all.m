@@ -1,29 +1,32 @@
-% RUN_ALL  Regenerate every number and figure. Usage: run('run/run_all.m')
+% rerun everything
+
 root = fileparts(fileparts(mfilename('fullpath')));
-addpath(genpath(root));  rng(2026);
-tStart = tic;
+addpath(genpath(root));
+rng(2026);
+t_start = tic;
 
-% 1. Data (A): rebuild market.mat from the frozen raw CSV
-% cfg = make_cfg();
-% mkt = load_market(fullfile(root,'data','spx_20261204.csv'), cfg);
-% save(fullfile(root,'data','market.mat'), 'mkt');
+% data
+% config = make_cfg();
+% csv_file = fullfile(root, 'data', 'spx_20261204.csv');
+% market = load_market(csv_file, config);
+% S.mkt = market;
+% save(fullfile(root, 'data', 'market.mat'), '-struct', 'S');
 
-% 2. Checks (B, C, D): each script prints one PASS/FAIL line
-% Each script runs in its own workspace (run_isolated), so a check that reuses
-% a name such as chk, i, root or tStart cannot overwrite run_all's variables.
-chkFiles = dir(fullfile(root,'checks','check*.m'));
-for iChk = 1:numel(chkFiles)
-    fprintf('--- %s\n', chkFiles(iChk).name);
-    run_isolated(fullfile(chkFiles(iChk).folder, chkFiles(iChk).name));
+% checks
+chk_files = dir(fullfile(root, 'checks', 'check*.m'));
+for i_chk = 1:numel(chk_files)
+    fprintf('--- %s\n', chk_files(i_chk).name);
+    chk = chk_files(i_chk);
+    run_isolated(fullfile(chk.folder, chk.name));
 end
 
-% 3. Calibration and analysis (each loads what it needs from disk)
-run_isolated(fullfile(root,'run','run_calibration.m'));
-run_isolated(fullfile(root,'run','run_analysis.m'));
-fprintf('\nAll done in %.1f min.\n', toc(tStart)/60);
+% calibration and analysis
+run_isolated(fullfile(root, 'run', 'run_calibration.m'));
+run_isolated(fullfile(root, 'run', 'run_analysis.m'));
+fprintf('\nAll done in %.1f min.\n', toc(t_start)/60);
 
-function run_isolated(scriptFile)
-% RUN_ISOLATED  Run a script inside this function's private workspace.
-    run(scriptFile);
-    fprintf('\n');
+function run_isolated(script_file)
+% run script in its own workspace
+run(script_file);
+fprintf('\n');
 end
