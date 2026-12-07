@@ -18,7 +18,7 @@ for T = [0.1 0.5]
     for i = 1:length(K)
         chk = chk && (z(i) < 2);
         fprintf('T = %.1f, k = %+.2f: formula = %.4f, MC = %.4f, |diff|/SE = %.2f', ...
-            T, k(i), Pformula(i), Pmc(i), z(i));
+            T, k(i), Pf(i), Pmc(i), z(i));
     end
 end
 
