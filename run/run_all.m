@@ -5,12 +5,8 @@ addpath(genpath(root));
 rng(2026);
 t_start = tic;
 
-% data
-% config = make_cfg();
-% csv_file = fullfile(root, 'data', 'spx_20261204.csv');
-% market = load_market(csv_file, config);
-% S.mkt = market;
-% save(fullfile(root, 'data', 'market.mat'), '-struct', 'S');
+% data, uncomment to rebuild market.mat
+% run_isolated(fullfile(root, 'run', 'make_market.m'));
 
 % checks
 chk_files = dir(fullfile(root, 'checks', 'check*.m'));
