@@ -48,6 +48,7 @@ writetable(T, fullfile(root, 'results', 'table_comparison.csv'));
 n_exp = numel(market.expiries);
 psi = nan(n_exp, 3);
 fig = figure('Position', [50 50 1400 700]);
+theme(fig, 'light');
 tiledlayout(2, ceil(n_exp/2), 'TileSpacing', 'compact');
 for j = 1:n_exp
     sel = market.j == j;
@@ -70,6 +71,7 @@ exportgraphics(fig, fullfile(fig_dir, 'smile_panels.png'), ...
 Te = market.expiries(:);
 alpha = zeros(1, 3);
 fig = figure;
+theme(fig, 'light');
 for q = 1:3
     y = abs(psi(:, q));
     ok = isfinite(y) & y > 0;
@@ -86,6 +88,7 @@ save(fullfile(root, 'results', 'fits.mat'), 'fits', 'iv_model');
 
 % rmse vs H
 fig = figure;
+theme(fig, 'light');
 [~, i_best] = min(fits.rb.rmseH);
 plot(fits.rb.Hs, fits.rb.rmseH, 'o-'); hold on; grid on;
 plot(fits.rb.Hs(i_best), fits.rb.rmseH(i_best), 'rp', 'MarkerSize', 14);

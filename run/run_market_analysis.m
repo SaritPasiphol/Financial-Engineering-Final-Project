@@ -32,6 +32,7 @@ fprintf('alpha = %.4f, c = %.4f, H = %.3f\n', alpha, c, alpha+0.5);
 
 % smile figure, test expiries dashed
 fig = figure('Position', [100 100 800 520]);
+theme(fig, 'light');
 hold on; grid on;
 cols = parula(n_exp+1);
 ls = {'-', '--'};
@@ -47,6 +48,7 @@ exportgraphics(fig, fullfile(fig_dir, 'market_smile.png'), ...
 
 % skew figure
 fig = figure;
+theme(fig, 'light');
 loglog(Te(~is_test), abs(psi(~is_test)), 'o', ...
     Te(is_test), abs(psi(is_test)), 's');
 hold on; grid on;

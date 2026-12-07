@@ -51,7 +51,7 @@ for j = unique(market.j(idx))'
             rng_prev = rng;
             rng(bank.seed);
             theta_h = [market.xi0, theta];
-            P = heston_mc(theta_h, F, D, T, K, is_call, bank.M, bank.N);
+            P = heston_price(theta_h, F, D, T, K, is_call, bank.M, bank.N);
             rng(rng_prev);
         case 'rb'
             P = rb_price(theta_rb, F, D, T, K, is_call, X1, bank.Zperp);

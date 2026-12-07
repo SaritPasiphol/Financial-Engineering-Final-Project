@@ -26,7 +26,8 @@ for i = 1:N
 end
 
 % plot
-figure;
+fig = figure;
+theme(fig, 'light');
 plot(t, 100*sqrt(Vr), t, 100*sqrt(max(vh, 0)), 'linewidth', 1);
 xlabel('t (years)');
 ylabel('volatility (%)');

@@ -1,9 +1,8 @@
-function P = heston_price(theta, F, D, T, K, is_call)
-% heston price, closed form
+function [P, se] = heston_price(theta, F, D, T, K, is_call, M, N)
+% heston mc price with antithetic
 % theta = [v0 kappa theta_v delta rho]
 
 % params
-up_bound = inf;
 v0 = theta(1);
 kappa = theta(2);
 theta_v = theta(3);
@@ -14,31 +13,27 @@ rho = theta(5);
 K = K(:);
 is_call = logical(is_call(:));
 
-% integrands
-n = numel(K);
-cf = @(u) heston_cf(u, v0, kappa, theta_v, delta, rho, T, F);
-f = @(u) [real((exp(-1i*u*log(K))*cf(u-1i))/(1i*u*F));
-          real((exp(-1i*u*log(K))*cf(u))/(1i*u))];
+% initial state, path 1 and antithetic path 2
+dt = T/N;
+M2 = round(M/2);
+S1 = F*ones(M2, 1);
+S2 = F*ones(M2, 1);
+sigma1 = sqrt(v0)*ones(M2, 1);
+sigma2 = sqrt(v0)*ones(M2, 1);
 
-% integrate
-I = integral(f, 1e-8, up_bound, 'ArrayValued', true, ...
-    'RelTol', 1e-8, 'AbsTol', 1e-10);
-P1 = 1/2+I(1:n)/pi;
-P2 = 1/2+I(n+1:2*n)/pi;
+% simulate
+for i = 1:N
+    eps = mvnrnd([0 0], [1 rho; rho 1]*dt, M2);
 
-% call, put by parity
-C = D*(F*P1-K.*P2);
-P = C;
-P(~is_call) = C(~is_call)-D*(F-K(~is_call));
+    S1 = S1.*exp(-0.5*sigma1.^2*dt+sigma1.*eps(:, 1));
+    var1 = sigma1.^2+kappa*(theta_v-sigma1.^2)*dt+delta*sigma1.*eps(:, 2);
+    sigma1 = sqrt(max(var1, 1e-6));
+
+    S2 = S2.*exp(-0.5*sigma2.^2*dt-sigma2.*eps(:, 1));
+    var2 = sigma2.^2+kappa*(theta_v-sigma2.^2)*dt-delta*sigma2.*eps(:, 2);
+    sigma2 = sqrt(max(var2, 1e-6));
 end
 
-function phi = heston_cf(u, v0, kappa, theta_v, delta, rho, T, F)
-% char. function
-beta = kappa-rho*delta*1i*u;
-d = sqrt(beta^2+delta^2*(1i*u+u^2));
-g = (beta-d)/(beta+d);
-egT = g*exp(-d*T);
-A = kappa*theta_v*((beta-d)*T-2*log((1-egT)/(1-g)))/delta^2;
-B = (beta-d)*(1-exp(-d*T))/(delta^2*(1-egT));
-phi = exp(1i*u*log(F)+A+B*v0);
+% price
+[P, se] = euro_mc_price(S1, S2, F, D, K, is_call);
 end
