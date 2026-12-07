@@ -12,6 +12,22 @@ idx = idx(:);
 out = nan(numel(market.T), 1);
 theta = theta(:)';
 
+% rb params, H free or fixed
+if strcmp(model, 'rb')
+    if numel(theta) == 3
+        H = theta(1);
+        eta = theta(2);
+        rho = theta(3);
+        X1 = rb_cov(H, bank.N)*bank.Z;
+    else
+        H = bank.H;
+        eta = theta(1);
+        rho = theta(2);
+        X1 = bank.X1;
+    end
+    theta_rb = [market.xi0, H, eta, rho];
+end
+
 % price and invert per expiry
 for j = unique(market.j(idx))'
     sel = idx & (market.j == j);
@@ -27,19 +43,6 @@ for j = unique(market.j(idx))'
         case 'heston'
             P = heston_price([market.xi0, theta], F, D, T, K, is_call);
         case 'rb'
-            % H free or fixed
-            if numel(theta) == 3
-                H = theta(1);
-                eta = theta(2);
-                rho = theta(3);
-                X1 = rb_cov(H, bank.N)*bank.Z;
-            else
-                H = bank.H;
-                eta = theta(1);
-                rho = theta(2);
-                X1 = bank.X1;
-            end
-            theta_rb = [market.xi0, H, eta, rho];
             P = rb_price(theta_rb, F, D, T, K, is_call, X1, bank.Zperp);
         otherwise
             error('Unknown model: %s', model);

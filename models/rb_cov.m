@@ -1,16 +1,5 @@
 function L1 = rb_cov(H, N)
-% cholesky of cov of [What; W], cached
-
-% cache lookup
-persistent cache
-if isempty(cache)
-    cache = containers.Map('KeyType', 'char', 'ValueType', 'any');
-end
-key = sprintf('%.15g_%d', H, N);
-if isKey(cache, key)
-    L1 = cache(key);
-    return
-end
+% cholesky of cov of [What; W]
 
 % grid
 a = H+0.5;
@@ -32,5 +21,4 @@ C22 = lo;
 % cholesky
 sigma = [C11, C12; C12', C22];
 L1 = chol(sigma+1e-10*eye(2*N), 'lower');
-cache(key) = L1;
 end
