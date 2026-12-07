@@ -14,7 +14,8 @@ cal  = logical(mkt.isCal(:));  tst = ~cal;
 bankF = make_rb_bank(100, 200000, 4242, fits.rb.free(1));
 models = {'bs','heston','rb'};
 names  = {'Black-Scholes','Heston','Rough Bergomi'};
-bankOf = struct('bs',[],'heston',[],'rb',bankF);
+hbankF = struct('M', 200000, 'N', 200, 'seed', 4242);
+bankOf = struct('bs',[],'heston',hbankF,'rb',bankF);
 % rB final: use the 3-parameter form with H free so X1 is rebuilt on N=100
 thetaOf = struct('bs', fits.bs.free, 'heston', fits.heston.free, 'rb', fits.rb.free);
 

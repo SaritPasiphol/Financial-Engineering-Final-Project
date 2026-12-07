@@ -9,14 +9,16 @@ if ~exist(fullfile(root,'results'),'dir'), mkdir(fullfile(root,'results')); end
 [s, r, inf] = calibrate('bs', mkt, {0.2}, 0.01, 1, []);
 fits.bs = struct('free', s, 'full', s, 'rmseCal', r, 'time', inf.time, 'nParam', 1);
 
-% ---------- Heston: free (kappa, theta, delta, rho), v0 = xi0 ----------
+% ---------- Heston (Monte Carlo): free (kappa, theta, delta, rho), v0 = xi0 ----------
+hbank = struct('M', 20000, 'N', 50, 'seed', 2026);   % same size as the rB calibration bank
 x0H = {[2 xi0 0.5 -0.7], [5 0.04 1 -0.8], [1 0.06 0.3 -0.5], ...
     [10 0.03 2 -0.9], [0.5 0.05 0.8 -0.3]};
 lbH = [0.1 0.001 0.05 -0.999];   ubH = [20 1 5 0.999];
-[t, r, inf] = calibrate('heston', mkt, x0H, lbH, ubH, []);
+[t, r, inf] = calibrate('heston', mkt, x0H, lbH, ubH, hbank);   % hbank replaces []
 fits.heston = struct('free', t, 'full', [xi0 t(:).'], 'rmseCal', r, ...
     'time', inf.time, 'nParam', 4, 'feller', 2*t(1)*t(2) >= t(3)^2, ...
-    'atBound', any(abs(t(:)-lbH(:))<1e-6 | abs(t(:)-ubH(:))<1e-6));
+    'atBound', any(abs(t(:)-lbH(:))<1e-6 | abs(t(:)-ubH(:))<1e-6), ...
+    'mc', hbank);
 
 % ---------- Rough Bergomi: two-stage ----------
 bank = make_rb_bank(50, 20000, 2026);

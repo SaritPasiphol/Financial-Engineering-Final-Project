@@ -23,7 +23,8 @@ for j = unique(mkt.j(idx))'
     if(strcmp(model, 'bs'))
         P = bs_price(x(1), F, D, T, K, isCall);
     else
-        P = heston_price([mkt.xi0, x(:)'], F, D, T, K, isCall);
+        P = heston_mc([mkt.xi0, x(:)'], F, D, T, K, isCall);
+        % P = heston_price([mkt.xi0, x(:)'], F, D, T, K, isCall);
     end
     err(sel) = implied_vol(P, F, D, T, K, isCall) - mkt.ivMkt(sel);
 end
