@@ -10,6 +10,9 @@ function L1 = rb_cov(H, N)
 % L1: lower Cholesky factor, 2N x 2N, with L1 * L1' = Sigma.
 %     For horizon T, rescale the What rows by T^H and the W rows by T^(1/2).
 %
+% EXAMPLE
+% L1 = rb_cov(0.1, 100);   % then X1 = L1 * randn(200, M/2)
+%
 
 persistent cache
 if isempty(cache)

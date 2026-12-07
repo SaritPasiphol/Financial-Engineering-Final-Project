@@ -17,6 +17,9 @@ function [P, se, sePlain, seAnti] = euro_mc_price(ST, STa, FT, D, K, isCall)
 % sePlain: SE of plain MC with M independent paths (no antithetic, no CV), column vector.
 % seAnti: SE with antithetic only (no CV), column vector.
 %
+% EXAMPLE
+% [P, se, seP] = euro_mc_price(ST, STa, 100, 1, [90; 100; 110], true);
+%
 
 K = K(:);
 n = numel(K);

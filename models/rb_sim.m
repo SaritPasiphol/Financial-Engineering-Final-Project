@@ -14,6 +14,10 @@ function [ST, STa, V, Va, What, W] = rb_sim(theta, T, FT, X1, Zp)
 % V, Va: variance at left points t_0..t_(N-1), N x M/2 (for the checks).
 % What, W: rescaled What and W at t_1..t_N, N x M/2 (for the checks).
 %
+% EXAMPLE
+% N = 100; M = 20000; X1 = rb_cov(0.1, N) * randn(2 * N, M / 2);
+% [ST, STa] = rb_sim([0.04 0.1 1.9 -0.9], 0.5, 100, X1, randn(N, M / 2));
+%
 
 xi0 = theta(1);
 H   = theta(2);

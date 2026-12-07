@@ -30,4 +30,4 @@ ylabel('volatility (%)');
 legend(sprintf('rough Bergomi (H = %.1f)', theta(2)), 'Heston');
 title('Volatility paths');
 grid on;
-print('-dpng', '-r150', fullfile('..', 'results', 'figures', 'vol_paths.png'));
+print('-dpng', '-r300', fullfile('..', 'results', 'figures', 'vol_paths.png'));
